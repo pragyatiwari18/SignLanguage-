@@ -1,0 +1,49 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <title>Sign Language Converter</title>
+  <script src="https://code.jquery.com/jquery-3.6.0.min.js"></script>
+  <style>
+    body { font-family: Arial; text-align: center; background: #eef2f3; }
+    .output-box { margin: 10px; padding: 15px; background: white; border-radius: 8px; display: inline-block; }
+    button { padding: 10px 15px; border-radius: 6px; background-color: #007bff; color: white; border: none; }
+    button:hover { background-color: #0056b3; }
+    img { width: 100px; height: 100px; margin: 5px; }
+  </style>
+</head>
+<body>
+  <h1>Sign Language ↔ Text ↔ Speech Converter</h1>
+
+  <textarea id="inputText" rows="3" cols="50" placeholder="Type or speak something..."></textarea><br>
+  <button id="convertBtn">Convert to Sign + Speech</button>
+  <button id="speakBtn">🎙 Speak</button>
+
+  <div id="output">
+    <div class="output-box" id="englishOutput"></div>
+    <div class="output-box" id="hindiOutput"></div>
+    <div id="signImages"></div>
+  </div>
+
+  <script>
+    $("#convertBtn").click(function() {
+      var text = $("#inputText").val();
+      $.post("/process_text", {text: text}, function(data) {
+        $("#englishOutput").html("<b>English:</b> " + data.original_text);
+        $("#hindiOutput").html("<b>Hindi:</b> " + data.translated_text);
+        $("#signImages").empty();
+        data.sign_images.forEach(function(img) {
+          $("#signImages").append("<img src='" + img + "'>");
+        });
+      });
+    });
+
+    $("#speakBtn").click(function() {
+      $.post("/speech_to_text", {}, function(data) {
+        $("#englishOutput").html("<b>English:</b> " + data.original_text);
+        $("#hindiOutput").html("<b>Hindi:</b> " + data.translated_text);
+      });
+    });
+  </script>
+</body>
+</html>
